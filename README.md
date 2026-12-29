@@ -29,13 +29,13 @@ In the preset, replace the block that told the model to write the tracker with t
 </log>
 ```
 
-`{{trackers_plus::Name}}` is one tracker by name; `{{trackers_plus}}` is all of the chat's. When a preset carries the macro, set **Where it goes in the prompt** to *Only where a preset writes {{trackers_plus}}*, so it isn't sent twice. Switch off the preset's regex that drew the old tracker.
+`{{trackers_plus::Name}}` is one tracker by name; `{{trackers_plus}}` is all of the chat's. When the chat's preset writes the macro, Trackers Plus notices and leaves its own block out of that prompt, so the trackers are sent once, where the preset put them. Switch off the preset's regex that drew the old tracker.
 
 **Or let the preset's own regex draw it.** Tick *Draw it with the chat's regex scripts* (`format.lookRegex`) and the card under a reply is the prompt template's text run through the chat's display regex, the same scripts and engine the app uses on a reply. When the template writes exactly what the preset's narrator would, the preset's cards draw it exactly as they would have, with no look template to write. That's how the Sola example looks like Sola.
 
 Templates also have `{@index}`, `{#if @first}` and `{#if @last}` inside an `{#each}`, for separators between entries.
 
-`examples/sola-v5.1-flame-hud.json` is Sola V5.1 Flame's `<sola_hud>` with Board, Bond, Feeling Engine, Thought Engine, Heart Engine and Character Matrix, Sola's directives verbatim (Riot Sola's voice for the Sola: asides). Switch those blocks and Master HUD off in the preset; the Easel stays with the narrator.
+`examples/sola-v5.1-flame-hud.json` is Sola V5.1 Flame's `<sola_hud>` with Board, Bond, Feeling Engine, Thought Engine, Heart Engine and Character Matrix, Sola's directives verbatim (Riot Sola's voice for the Sola: asides). Switch those blocks and Master HUD off in the preset; the Easel stays with the narrator. `examples/sola-kindling-v3.1-fengine.json` is Kindling's Feeling Engine the same way.
 
 `examples/fennec-r3-log.json` is Fennec-R3's `<log>` (Time, Place, Bond with its bond bars, Wear, Gear, Cast), field instructions copied from the preset. Import it from the editor's **From a file**.
 
