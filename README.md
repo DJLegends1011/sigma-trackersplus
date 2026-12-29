@@ -4,6 +4,8 @@ Project Σ's bundled **Trackers**, with two additions: **the Chat Assistant can 
 
 Everything else works as Trackers does: your own model updates each tracker after every reply, and the chat's prompt carries them as of the message it's answering. Requires Project Σ with extension API 2.7.
 
+> Made by a community member, not the Σ team.
+
 ## Use it
 
 1. Settings > Extensions: switch **Trackers Plus** on.
@@ -43,7 +45,11 @@ In a preset, the macro here is `{{trackers_plus}}`.
 
 ## What it reads, writes and sends
 
-Everything Trackers does, in its own tables (`x_trackersplus_defs`, `x_trackersplus_chats`, `x_trackersplus_states`). The addition only adds text to a request the Assistant was already making, in a chat with a tracker that holds something.
+The same as the bundled Trackers, in its own tables:
+
+- **Sends:** tracker updates go to your own AI connection (the one the chat uses), after each reply, the way Trackers does it. The Assistant addition only adds the tracker text to a request the Assistant was already making, in a chat with a tracker that holds something. Nothing goes anywhere else.
+- **Writes:** its own tables (`x_trackersplus_defs`, `x_trackersplus_chats`, `x_trackersplus_states`) and settings. Your chats and cards are not changed.
+- **Reads:** the chat's messages, to update the trackers. A look template's HTML is the tracker's own, drawn through the chat's sanitizer.
 
 ## Credit
 
