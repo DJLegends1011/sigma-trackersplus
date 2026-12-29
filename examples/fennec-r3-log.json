@@ -2,6 +2,7 @@
   "name": "Fennec Log",
   "icon": "fa-paw",
   "description": "Fennec-R3's <log> trackers (Time, Place, Bond, Wear, Gear, Cast), kept by your tracker model in Fennec's own format and look.",
+  "heading": "<log>",
   "prompt": {
     "system": "You keep the <log> of a story being written in this chat, the way the Fennec-R3 preset defines it. You read the recent messages and report where things stand NOW. You never write story, never speak to anyone, and never add events the messages do not contain.",
     "instruction": "Update the log from the messages above. Include every active tracker without omission. Carry unchanged values forward from the previous log."
@@ -11,7 +12,7 @@
       "key": "day",
       "label": "Day",
       "kind": "text",
-      "prompt": "Day N: the story's day count.",
+      "prompt": "Day N: the story's day count. If the story hasn't said, set a plausible one and keep it from then on.",
       "example": "Day 3"
     },
     {
@@ -19,7 +20,7 @@
       "label": "Time of day",
       "kind": "text",
       "role": "headline",
-      "prompt": "The time of day.",
+      "prompt": "The time of day. If the story hasn't said, set a plausible one and keep it from then on.",
       "example": "late afternoon"
     },
     {
@@ -57,7 +58,8 @@
           "min": 0,
           "max": 100,
           "tone": "good-high",
-          "prompt": "N%: tenderness toward {{user}}."
+          "prompt": "Tenderness toward {{user}}, as a percentage.",
+          "example": 30
         },
         {
           "key": "fear",
@@ -66,7 +68,8 @@
           "min": 0,
           "max": 100,
           "tone": "good-low",
-          "prompt": "N%: fear of {{user}}."
+          "prompt": "Fear of {{user}}, as a percentage.",
+          "example": 10
         },
         {
           "key": "trust",
@@ -75,7 +78,8 @@
           "min": 0,
           "max": 100,
           "tone": "good-high",
-          "prompt": "N%: trust in {{user}}."
+          "prompt": "Trust in {{user}}, as a percentage.",
+          "example": 40
         },
         {
           "key": "pull",
@@ -83,7 +87,8 @@
           "kind": "number",
           "min": 0,
           "max": 100,
-          "prompt": "N%: pull toward {{user}}."
+          "prompt": "Pull toward {{user}}, as a percentage.",
+          "example": 55
         },
         {
           "key": "extra",
@@ -104,7 +109,8 @@
               "kind": "number",
               "min": 0,
               "max": 100,
-              "prompt": "N%."
+              "prompt": "As a percentage.",
+              "example": 60
             }
           ]
         },
@@ -163,7 +169,7 @@
     }
   ],
   "format": {
-    "text": "{#if day}[Time: {day} · {time_of_day} · {elapsed}]{/if}{#if place}[Place: {place}]{/if}\n{#each bonds}[Bond: {user} ↔ {@name} | Stage: {stage} | Tenderness: {tenderness}% | Fear: {fear}% | Trust: {trust}% | Pull: {pull}%{#each extra} | {label}: {value}%{/each} · Shift: {shift}]\n{/each}{#each people}{#if wear}[Wear: {@name} — {wear}]{/if}{#if gear}[Gear: {@name} — {gear}]{/if}{#if look}[Cast: {@name} — {look} · {mannerism} · {want}]{/if}\n{/each}",
-    "look": "<details style=\"background:color-mix(in srgb,var(--SmartThemeQuoteColor) 7%,var(--SmartThemeBlurTintColor));border:1px solid color-mix(in srgb,var(--SmartThemeQuoteColor) 30%,transparent);border-radius:8px;box-shadow:inset 3px 0 0 var(--SmartThemeQuoteColor),0 2px 10px var(--SmartThemeShadowColor);margin:0 0 10px;overflow:hidden\"><summary style=\"cursor:pointer;padding:6px 12px 6px 14px;color:var(--SmartThemeQuoteColor);font-size:0.8em;letter-spacing:1.2px\">log</summary><div style=\"padding:7px 12px 9px 14px;border-top:1px dashed color-mix(in srgb,var(--SmartThemeQuoteColor) 25%,transparent);color:color-mix(in srgb,var(--SmartThemeBodyColor) 80%,transparent);font-size:0.85em;line-height:1.5;white-space:pre-wrap\">{#if day}[Time: {day} · {time_of_day} · {elapsed}]{/if}{#if place}[Place: {place}]{/if}{#each bonds}<div style=\"background:color-mix(in srgb,var(--SmartThemeBlurTintColor) 85%,black);border:1px solid color-mix(in srgb,var(--SmartThemeQuoteColor) 25%,transparent);border-radius:8px;padding:9px 12px;margin:6px 0 8px;box-shadow:0 2px 8px var(--SmartThemeShadowColor)\"><div style=\"display:flex;justify-content:space-between;align-items:center;margin-bottom:7px\"><span style=\"font-weight:700;font-size:0.9em;color:var(--SmartThemeQuoteColor)\">{user} <span style=\"opacity:0.5;margin:0 4px\">⟷</span> {@name}</span><span style=\"font-size:0.75em;padding:2px 8px;border-radius:10px;background:color-mix(in srgb,var(--SmartThemeQuoteColor) 12%,transparent);border:1px solid color-mix(in srgb,var(--SmartThemeQuoteColor) 25%,transparent);color:var(--SmartThemeQuoteColor);font-weight:600\">{stage}</span></div><div style=\"display:flex;align-items:center;gap:8px;margin-bottom:4px\"><span style=\"width:70px;font-size:0.75em;font-weight:600;color:#F08080;opacity:0.9\">Tenderness</span><div style=\"flex-grow:1;height:7px;background:rgba(0,0,0,0.45);border-radius:4px;overflow:hidden;border:1px solid rgba(255,255,255,0.06)\"><div style=\"height:100%;width:{tenderness}%;border-radius:4px;background:linear-gradient(90deg,#E06666,#F08080);box-shadow:0 0 5px rgba(240,128,128,0.35)\"></div></div><span style=\"width:30px;font-size:0.75em;font-weight:600;text-align:right;color:#F08080\">{tenderness}%</span></div><div style=\"display:flex;align-items:center;gap:8px;margin-bottom:4px\"><span style=\"width:70px;font-size:0.75em;font-weight:600;color:#56B4E9;opacity:0.9\">Trust</span><div style=\"flex-grow:1;height:7px;background:rgba(0,0,0,0.45);border-radius:4px;overflow:hidden;border:1px solid rgba(255,255,255,0.06)\"><div style=\"height:100%;width:{trust}%;border-radius:4px;background:linear-gradient(90deg,#009E73,#56B4E9);box-shadow:0 0 5px rgba(86,180,233,0.35)\"></div></div><span style=\"width:30px;font-size:0.75em;font-weight:600;text-align:right;color:#56B4E9\">{trust}%</span></div><div style=\"display:flex;align-items:center;gap:8px;margin-bottom:4px\"><span style=\"width:70px;font-size:0.75em;font-weight:600;color:#E69F00;opacity:0.9\">Pull</span><div style=\"flex-grow:1;height:7px;background:rgba(0,0,0,0.45);border-radius:4px;overflow:hidden;border:1px solid rgba(255,255,255,0.06)\"><div style=\"height:100%;width:{pull}%;border-radius:4px;background:linear-gradient(90deg,#D48806,#E69F00);box-shadow:0 0 5px rgba(230,159,0,0.35)\"></div></div><span style=\"width:30px;font-size:0.75em;font-weight:600;text-align:right;color:#E69F00\">{pull}%</span></div><div style=\"display:flex;align-items:center;gap:8px;margin-bottom:4px\"><span style=\"width:70px;font-size:0.75em;font-weight:600;color:#9370DB;opacity:0.9\">Fear</span><div style=\"flex-grow:1;height:7px;background:rgba(0,0,0,0.45);border-radius:4px;overflow:hidden;border:1px solid rgba(255,255,255,0.06)\"><div style=\"height:100%;width:{fear}%;border-radius:4px;background:linear-gradient(90deg,#6C5CE7,#9370DB);box-shadow:0 0 5px rgba(147,112,219,0.35)\"></div></div><span style=\"width:30px;font-size:0.75em;font-weight:600;text-align:right;color:#9370DB\">{fear}%</span></div>{#each extra}<div style=\"display:flex;align-items:center;gap:8px;margin-bottom:4px\"><span style=\"width:70px;font-size:0.75em;font-weight:600;color:#FF69B4;opacity:0.9\">{label}</span><div style=\"flex-grow:1;height:7px;background:rgba(0,0,0,0.45);border-radius:4px;overflow:hidden;border:1px solid rgba(255,255,255,0.06)\"><div style=\"height:100%;width:{value}%;border-radius:4px;background:linear-gradient(90deg,#D63031,#FF69B4);box-shadow:0 0 5px rgba(255,105,180,0.35)\"></div></div><span style=\"width:30px;font-size:0.75em;font-weight:600;text-align:right;color:#FF69B4\">{value}%</span></div>{/each}<div style=\"font-size:0.75em;opacity:0.75;margin-top:4px;padding-top:4px;border-top:1px dashed color-mix(in srgb,var(--SmartThemeQuoteColor) 15%,transparent)\">Shift: {shift}</div></div>{/each}{#each people}{#if wear}\n[Wear: {@name} — {wear}]{/if}{#if gear}\n[Gear: {@name} — {gear}]{/if}{#if look}\n[Cast: {@name} — {look} · {mannerism} · {want}]{/if}{/each}</div></details>"
+    "text": "{#if time_of_day}[Time: {day} · {time_of_day} · {elapsed}]{/if}{#if place}[Place: {place}]{/if}\n{#each bonds}[Bond: {user} ↔ {@name} | Stage: {stage}{#if tenderness} | Tenderness: {tenderness}%{/if}{#if fear} | Fear: {fear}%{/if}{#if trust} | Trust: {trust}%{/if}{#if pull} | Pull: {pull}%{/if}{#each extra} | {label}: {value}%{/each} · Shift: {shift}]\n{/each}{#each people}{#if wear}[Wear: {@name} — {wear}]{/if}{#if gear}[Gear: {@name} — {gear}]{/if}{#if look}[Cast: {@name} — {look} · {mannerism} · {want}]{/if}\n{/each}",
+    "look": "<details style=\"background:color-mix(in srgb,var(--SmartThemeQuoteColor) 7%,var(--SmartThemeBlurTintColor));border:1px solid color-mix(in srgb,var(--SmartThemeQuoteColor) 30%,transparent);border-radius:8px;box-shadow:inset 3px 0 0 var(--SmartThemeQuoteColor),0 2px 10px var(--SmartThemeShadowColor);margin:0 0 10px;overflow:hidden\"><summary style=\"cursor:pointer;padding:6px 12px 6px 14px;color:var(--SmartThemeQuoteColor);font-size:0.8em;letter-spacing:1.2px\">log</summary><div style=\"padding:7px 12px 9px 14px;border-top:1px dashed color-mix(in srgb,var(--SmartThemeQuoteColor) 25%,transparent);color:color-mix(in srgb,var(--SmartThemeBodyColor) 80%,transparent);font-size:0.85em;line-height:1.5;white-space:pre-wrap\">{#if time_of_day}[Time: {day} · {time_of_day} · {elapsed}]{/if}{#if place}[Place: {place}]{/if}{#each bonds}<div style=\"background:color-mix(in srgb,var(--SmartThemeBlurTintColor) 85%,black);border:1px solid color-mix(in srgb,var(--SmartThemeQuoteColor) 25%,transparent);border-radius:8px;padding:9px 12px;margin:6px 0 8px;box-shadow:0 2px 8px var(--SmartThemeShadowColor)\"><div style=\"display:flex;justify-content:space-between;align-items:center;margin-bottom:7px\"><span style=\"font-weight:700;font-size:0.9em;color:var(--SmartThemeQuoteColor)\">{user} <span style=\"opacity:0.5;margin:0 4px\">⟷</span> {@name}</span><span style=\"font-size:0.75em;padding:2px 8px;border-radius:10px;background:color-mix(in srgb,var(--SmartThemeQuoteColor) 12%,transparent);border:1px solid color-mix(in srgb,var(--SmartThemeQuoteColor) 25%,transparent);color:var(--SmartThemeQuoteColor);font-weight:600\">{stage}</span></div>{#if tenderness}<div style=\"display:flex;align-items:center;gap:8px;margin-bottom:4px\"><span style=\"width:70px;font-size:0.75em;font-weight:600;color:#F08080;opacity:0.9\">Tenderness</span><div style=\"flex-grow:1;height:7px;background:rgba(0,0,0,0.45);border-radius:4px;overflow:hidden;border:1px solid rgba(255,255,255,0.06)\"><div style=\"height:100%;width:{tenderness}%;border-radius:4px;background:linear-gradient(90deg,#E06666,#F08080);box-shadow:0 0 5px rgba(240,128,128,0.35)\"></div></div><span style=\"width:30px;font-size:0.75em;font-weight:600;text-align:right;color:#F08080\">{tenderness}%</span></div>{/if}{#if trust}<div style=\"display:flex;align-items:center;gap:8px;margin-bottom:4px\"><span style=\"width:70px;font-size:0.75em;font-weight:600;color:#56B4E9;opacity:0.9\">Trust</span><div style=\"flex-grow:1;height:7px;background:rgba(0,0,0,0.45);border-radius:4px;overflow:hidden;border:1px solid rgba(255,255,255,0.06)\"><div style=\"height:100%;width:{trust}%;border-radius:4px;background:linear-gradient(90deg,#009E73,#56B4E9);box-shadow:0 0 5px rgba(86,180,233,0.35)\"></div></div><span style=\"width:30px;font-size:0.75em;font-weight:600;text-align:right;color:#56B4E9\">{trust}%</span></div>{/if}{#if pull}<div style=\"display:flex;align-items:center;gap:8px;margin-bottom:4px\"><span style=\"width:70px;font-size:0.75em;font-weight:600;color:#E69F00;opacity:0.9\">Pull</span><div style=\"flex-grow:1;height:7px;background:rgba(0,0,0,0.45);border-radius:4px;overflow:hidden;border:1px solid rgba(255,255,255,0.06)\"><div style=\"height:100%;width:{pull}%;border-radius:4px;background:linear-gradient(90deg,#D48806,#E69F00);box-shadow:0 0 5px rgba(230,159,0,0.35)\"></div></div><span style=\"width:30px;font-size:0.75em;font-weight:600;text-align:right;color:#E69F00\">{pull}%</span></div>{/if}{#if fear}<div style=\"display:flex;align-items:center;gap:8px;margin-bottom:4px\"><span style=\"width:70px;font-size:0.75em;font-weight:600;color:#9370DB;opacity:0.9\">Fear</span><div style=\"flex-grow:1;height:7px;background:rgba(0,0,0,0.45);border-radius:4px;overflow:hidden;border:1px solid rgba(255,255,255,0.06)\"><div style=\"height:100%;width:{fear}%;border-radius:4px;background:linear-gradient(90deg,#6C5CE7,#9370DB);box-shadow:0 0 5px rgba(147,112,219,0.35)\"></div></div><span style=\"width:30px;font-size:0.75em;font-weight:600;text-align:right;color:#9370DB\">{fear}%</span></div>{/if}{#each extra}<div style=\"display:flex;align-items:center;gap:8px;margin-bottom:4px\"><span style=\"width:70px;font-size:0.75em;font-weight:600;color:#FF69B4;opacity:0.9\">{label}</span><div style=\"flex-grow:1;height:7px;background:rgba(0,0,0,0.45);border-radius:4px;overflow:hidden;border:1px solid rgba(255,255,255,0.06)\"><div style=\"height:100%;width:{value}%;border-radius:4px;background:linear-gradient(90deg,#D63031,#FF69B4);box-shadow:0 0 5px rgba(255,105,180,0.35)\"></div></div><span style=\"width:30px;font-size:0.75em;font-weight:600;text-align:right;color:#FF69B4\">{value}%</span></div>{/each}<div style=\"font-size:0.75em;opacity:0.75;margin-top:4px;padding-top:4px;border-top:1px dashed color-mix(in srgb,var(--SmartThemeQuoteColor) 15%,transparent)\">Shift: {shift}</div></div>{/each}{#each people}{#if wear}\n[Wear: {@name} — {wear}]{/if}{#if gear}\n[Gear: {@name} — {gear}]{/if}{#if look}\n[Cast: {@name} — {look} · {mannerism} · {want}]{/if}{/each}</div></details>"
   }
 }

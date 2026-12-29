@@ -2,8 +2,9 @@
 //     node --test
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import { fillTemplate, parseTemplate, templateNames } from '../client/template.js';
-import { renderForPrompt, validateDefinition, normalizeDefinition } from '../client/model.js';
+import { renderForPrompt, validateDefinition, normalizeDefinition, reconcile, blankState } from '../client/model.js';
 
 const BOND = {
     name: 'Bond',
@@ -80,4 +81,27 @@ test('a definition keeps its format through normalizing; a wrong one is refused 
     assert.equal(normalizeDefinition({ ...BOND, format: { text: '  ' } }).format, undefined);
     assert.ok(validateDefinition({ ...BOND, format: 'x' }).some(p => /format/.test(p)));
     assert.ok(validateDefinition({ ...BOND, format: { look: 'x'.repeat(40001) } }).some(p => /look template/.test(p)));
+});
+
+test('a number a model wrote as "25%" or "~40" is kept, not dropped', () => {
+    const def = normalizeDefinition(BOND);
+    const got = reconcile(def, { bonds: { Mira: { stage: 'x', trust: '25%' }, Oren: { stage: 'y', trust: '~40' }, Ash: { stage: 'z', trust: 'high' } } }, blankState(def));
+    assert.equal(got.bonds.Mira.trust, 25);
+    assert.equal(got.bonds.Oren.trust, 40);
+    assert.equal(got.bonds.Ash.trust, null, 'no number in it: nothing to keep');
+});
+
+test('a template\'s heading wraps it: a lone tag is closed, other text stands above; bare leaves it off', () => {
+    const one = { bonds: { Mira: STATE.bonds.Mira } };
+    const line = '[Bond: Demetri ↔ Mira | Stage: Wary Allies | Trust: 40% · Shift: +2 kept her secret]';
+    assert.equal(renderForPrompt({ ...BOND, heading: '<log>' }, one, { user: 'Demetri' }), `<log>\n${line}\n</log>`);
+    assert.equal(renderForPrompt({ ...BOND, heading: 'Bonds now:' }, one, { user: 'Demetri' }), `Bonds now:\n${line}`);
+    assert.equal(renderForPrompt({ ...BOND, heading: '<log>' }, one, { user: 'Demetri' }, { bare: true }), line);
+});
+
+test('the Fennec example skips a meter it has no number for, and shows a 0', () => {
+    const fennec = JSON.parse(fs.readFileSync(new URL('../examples/fennec-r3-log.json', import.meta.url), 'utf8'));
+    const out = renderForPrompt(fennec, { bonds: { Juri: { stage: 'Teasing', tenderness: null, fear: 0, trust: 20, pull: null, extra: [], shift: '+1' } } }, { user: 'M' }, { bare: true });
+    assert.equal(out, '[Bond: M ↔ Juri | Stage: Teasing | Fear: 0% | Trust: 20% · Shift: +1]');
+    assert.doesNotMatch(out, /: %/);
 });

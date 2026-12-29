@@ -187,7 +187,8 @@ export function register(router, ctx) {
         const names = list.some(b => b.def.format?.text) ? (ctx.prompt.names(db, chatId) || {}) : {};
         return list.map((b) => {
             const held = stateAsOf(db, chatId, b.def_id, upTo, messageAt);
-            return held ? renderForPrompt(b.def, held.state, { user: names.userName, char: names.charName }) : '';
+            // one tracker by name goes in bare: the preset that named it writes its own wrap around the macro
+            return held ? renderForPrompt(b.def, held.state, { user: names.userName, char: names.charName }, { bare: !!want }) : '';
         }).filter(Boolean).join('\n\n');
     };
     // as of the newest message the reply follows; the block answers the macro, never the state, so a model's {{setvar}} never runs

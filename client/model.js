@@ -343,7 +343,8 @@ function foldValue(f, given, before, fold) {
             return given === null ? null : given === true || given === 'true';
         case 'number': {
             if (given === null) return null;
-            const n = typeof given === 'number' ? given : typeof given === 'string' && given.trim() ? Number(given) : NaN;
+            // "25%", "~25" or "25/100" from a model that copied a preset's own wording reads as 25
+            const n = typeof given === 'number' ? given : typeof given === 'string' ? leadingNumber(given) : NaN;
             return Number.isFinite(n) ? clamp(n, f) : (before ?? null);
         }
         case 'choice':
@@ -365,6 +366,12 @@ const clamp = (n, f) => {
     if (Number.isFinite(f.max)) v = Math.min(v, f.max);
     return v;
 };
+
+// the first number in a text, or NaN: "25%" 25, "~40" 40, "-3.5 pts" -3.5, "none" NaN
+function leadingNumber(text) {
+    const m = String(text).replace(/,/g, '').match(/-?\d+(?:\.\d+)?/);
+    return m ? Number(m[0]) : NaN;
+}
 
 /** Whether a value counts as set: for a field written once, the prompt's skipping and the window's. */
 export function filled(v) {
@@ -393,13 +400,19 @@ export function definedPart(state) {
 /**
  * The state as text for the story model: labelled lines, nothing empty, no JSON; empty when nothing is set.
  * A definition with its own prompt template reads as that template, filled: the shape its preset was written around.
+ * A template's heading wraps it: a lone tag such as <log> is closed after it, other text stands above it.
  * @param {{ user?: string, char?: string }} [names] what {user} and {char} read as in a template
+ * @param {{ bare?: boolean }} [opts] bare: a template without its heading, for a preset that writes its own wrap
  */
-export function renderForPrompt(def, state, names = {}) {
+export function renderForPrompt(def, state, names = {}, { bare = false } = {}) {
     if (typeof def?.format?.text === 'string' && def.format.text.trim()) {
         const held = definedPart(state);
         if (!Object.values(held).some(filled)) return '';
-        return fillTemplate(def.format.text, held, { vars: { user: names.user || 'User', char: names.char || 'Character' } }).trim();
+        const body = fillTemplate(def.format.text, held, { vars: { user: names.user || 'User', char: names.char || 'Character' } }).trim();
+        const head = bare ? '' : String(def.heading || '').trim();
+        if (!body || !head) return body;
+        const tag = head.match(/^<([A-Za-z][\w-]*)[^<>]*>$/);
+        return tag ? `${head}\n${body}\n</${tag[1]}>` : `${head}\n${body}`;
     }
     const lines = [];
     const emit = (fields, data, indent) => {
