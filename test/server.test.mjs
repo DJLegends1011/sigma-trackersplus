@@ -167,6 +167,7 @@ test('a preset\'s tracker, imported whole: it saves with its format, and the pro
     assert.ok(all.includes('[Wear: Mira — His cloak][Gear: Mira — Bow][Cast: Mira — Braid · Hums · Shelter]'));
     assert.match(all, /<log>\n\[Time:/, 'the named macro fills the preset\'s own wrap');
     assert.doesNotMatch(all, /\{#each|\{@name\}|\{\{trackers_plus/);
+    assert.equal(all.split('[Time: Day 3').length - 1, 1, 'the preset carries the macro, so the block of our own is taken out: the log reads once');
 
     // the look: the state stored at the reply, for the page to draw under it
     const looks = (await tp(`/chats/${fchat.id}/looks`)).body;

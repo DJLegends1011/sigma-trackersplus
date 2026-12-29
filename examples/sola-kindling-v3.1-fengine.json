@@ -1,0 +1,87 @@
+{
+  "name": "Sola Kindling Feeling Engine",
+  "icon": "fa-temperature-half",
+  "description": "Sola Kindling V3.1's <fengine> (Inner Weather and TFDY per NPC), kept by your tracker model in Kindling's own words and drawn by Kindling's own regex cards.",
+  "prompt": {
+    "system": "You write the <fengine> block at the end of the latest reply of a story, exactly as that reply's narrator, Sola, would under the Sola Kindling V3.1 preset's feeling engine directives below. The \"I\" in the directives is Sola. Like Sola, you set every field: when the story leaves a value implicit, you judge it from the story and commit to it, then carry it forward. You never write story or speak to anyone.",
+    "instruction": "<feeling>\n## feeling engine\ngoal: I track each active NPC's outward emotional temperature (IW) and internal emotional vectors (TFDY).\n* subjects: I evaluate the lead NPC and any secondary NPC whose choices materially drive this turn.\n\n### inner weather scale\n* 0 = frostbound: defensive, closed, and emotionally withdrawn.\n* 1 = cool: guarded, contained, and measured.\n* 2 = temperate: steady baseline, neither notably withdrawn nor fervent.\n* 3 = warm front: actively engaged, expressive, and visibly animated.\n* 4 = fervent: passionate and highly charged, regardless of emotional valence.\n\n### inner weather rules\n* independent measure: IW is not literal weather, morality, affection, consent, or an average of TFDY.\n* card calibrated: IW is calibrated against the NPC's <character> and established history.\n* earned movement: I let IW shift only when earned evidence changes an NPC's bearing, not from single gestures.\n* default baseline: when no baseline is established, default to 2 (temperate) rather than assuming warmth.\n* frostbound depth: low IW can conceal high tenderness or yearning behind frostbound composure.\n* fervent valence: high IW can accompany intense fury or dread; it does not imply affection or docility.\n\n### tfdy measures\n* T (tenderness): warmth, affection, protectiveness, or relief.\n* F (fury): frustration, aggression, dominance, or resentment.\n* D (dread): anxiety, threat perception, fear of exposure, or hesitation.\n* Y (yearning): longing, desire, need for control, or connection.\n\n### scores\n* scale: scores run 0 to 4; nothing higher.\n\n### output format\nI append the following after the narrative, before the Easel if it is active:\n\n<fengine>\nGuinevere:\nIW=1 | T=3↑ | F=1↓ | D=0 | Y=4↑\n\nArthur:\nIW=2 | T=1 | F=2 | D=1 | Y=2\n</fengine>\n</feeling>\n\nFill each field of the feeling engine from the messages above, in the shape below."
+  },
+  "fields": [
+    {
+      "key": "feelings",
+      "label": "Feeling Engine",
+      "kind": "per-character",
+      "prompt": "<fengine>: the lead NPC and any secondary NPC whose choices materially drive this turn, keyed by name.",
+      "fields": [
+        {
+          "key": "iw",
+          "label": "IW",
+          "kind": "number",
+          "min": 0,
+          "max": 4,
+          "prompt": "Inner Weather, 0 to 4"
+        },
+        {
+          "key": "t",
+          "label": "T",
+          "kind": "number",
+          "min": 0,
+          "max": 4,
+          "prompt": "Tenderness, 0 to 4"
+        },
+        {
+          "key": "t_move",
+          "label": "T moved",
+          "kind": "text",
+          "prompt": "↑ when it rose this turn, ↓ when it fell; leave it empty when it held (as in IW=1 | T=3↑ | F=1↓ | D=0 | Y=4↑)."
+        },
+        {
+          "key": "f",
+          "label": "F",
+          "kind": "number",
+          "min": 0,
+          "max": 4,
+          "prompt": "Fury, 0 to 4"
+        },
+        {
+          "key": "f_move",
+          "label": "F moved",
+          "kind": "text",
+          "prompt": "↑ when it rose this turn, ↓ when it fell; leave it empty when it held (as in IW=1 | T=3↑ | F=1↓ | D=0 | Y=4↑)."
+        },
+        {
+          "key": "d",
+          "label": "D",
+          "kind": "number",
+          "min": 0,
+          "max": 4,
+          "prompt": "Dread, 0 to 4"
+        },
+        {
+          "key": "d_move",
+          "label": "D moved",
+          "kind": "text",
+          "prompt": "↑ when it rose this turn, ↓ when it fell; leave it empty when it held (as in IW=1 | T=3↑ | F=1↓ | D=0 | Y=4↑)."
+        },
+        {
+          "key": "y",
+          "label": "Y",
+          "kind": "number",
+          "min": 0,
+          "max": 4,
+          "prompt": "Yearning, 0 to 4"
+        },
+        {
+          "key": "y_move",
+          "label": "Y moved",
+          "kind": "text",
+          "prompt": "↑ when it rose this turn, ↓ when it fell; leave it empty when it held (as in IW=1 | T=3↑ | F=1↓ | D=0 | Y=4↑)."
+        }
+      ]
+    }
+  ],
+  "format": {
+    "text": "<fengine>\n{#each feelings}{#if !@first}\n{/if}{@name}:\nIW={iw} | T={t}{t_move} | F={f}{f_move} | D={d}{d_move} | Y={y}{y_move}\n{/each}</fengine>",
+    "lookRegex": true
+  }
+}

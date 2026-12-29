@@ -209,6 +209,38 @@ export function register(router, ctx) {
         handler: ({ db, chatId, lastSeq, args }) => trackersText(db, chatId, lastSeq, args?.[0] || null),
     });
 
+    // A preset that writes the macro already carries the trackers where it wants them, so the block of our own is
+    // taken back out of that prompt: each tracker's text found twice means the macro is there too. Only a message
+    // that is the block whole is touched, so the preset's own text is never cut.
+    const count = (hay, needle) => { let n = 0; for (let i = hay.indexOf(needle); i !== -1; i = hay.indexOf(needle, i + needle.length)) n++; return n; };
+    ctx.hooks.add('prompt.final', (messages, { db, chatId }) => {
+        if (!chatId || !Array.isArray(messages) || placement(db) === 'none') return undefined;
+        const list = bindingsOf(db, chatId);
+        if (!list.length) return undefined;
+        const all = messages.map(m => (typeof m?.content === 'string' ? m.content : '')).join('\n\u0000\n');
+        const names = ctx.prompt.names(db, chatId) || {};
+        const who = { user: names.userName, char: names.charName };
+        const whole = [];
+        let twice = false;
+        for (const b of list) {
+            // the prompt was built as of some recent message: the newest states this tracker stored, newest first
+            const rows = db.prepare('SELECT state FROM x_trackersplus_states WHERE chat_id = ? AND def_id = ? ORDER BY seq DESC, created_at DESC LIMIT 6').all(chatId, b.def_id);
+            for (const r of rows) {
+                const state = parsed(r.state);
+                const bare = state ? renderForPrompt(b.def, state, who, { bare: true }) : '';
+                if (!bare || !all.includes(bare)) continue;
+                whole.push(renderForPrompt(b.def, state, who));
+                if (count(all, bare) >= 2) twice = true;
+                break;
+            }
+        }
+        if (!twice) return undefined;
+        const block = whole.join('\n\n').trim();
+        const at = messages.findIndex(m => typeof m?.content === 'string' && m.content.trim() === block);
+        if (at === -1) return undefined;
+        return messages.filter((_, i) => i !== at);
+    });
+
     // The Chat Assistant's prompt has no extension blocks or macros in it, so it is told here: the chat's trackers
     // as of its newest message, inside the story material it reads as reference, fenced as data.
     ctx.hooks.add('llm.request', (req, info) => {
