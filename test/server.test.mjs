@@ -139,3 +139,44 @@ test('it runs beside the bundled Trackers: separate data, and both load', async 
     const all = (await me.api(`/chats/${chatId}/prompt`)).body.messages.map(m => m.content).join('\n');
     assert.ok(all.includes(FORM), 'the fork still answers its own macro with both on');
 });
+
+// ---------------------------------------------------------------- a preset's own tracker, 1:1
+
+const FENNEC = JSON.parse(fs.readFileSync(path.join(extDir, 'examples/fennec-r3-log.json'), 'utf8'));
+const MIRA = { stage: 'Wary Allies', tenderness: 30, fear: 20, trust: 40, pull: 55, extra: [], shift: '+2 Trust: he kept her secret' };
+
+test('a preset\'s tracker, imported whole: it saves with its format, and the prompt reads in the preset\'s own shape', async () => {
+    const made = await tp('/defs', 'POST', { def: FENNEC });
+    assert.equal(made.status, 200, JSON.stringify(made.body));
+    const stored = (await tp('/defs')).body.defs.find(x => x.id === made.body.id);
+    assert.deepEqual(stored.format, FENNEC.format, 'the format is kept whole');
+
+    // a chat whose card carries the preset's slot: <log>, then the one tracker by name
+    const { id: card } = await me.importCard({ name: 'Mira', description: 'A ranger.\n<log>\n{{trackers_plus::Fennec Log}}\n</log>', first_mes: 'The road is wet.' });
+    const fchat = (await me.api(`/characters/${card}/chats`, 'POST', { name: 'fennec' })).body;
+    await say(fchat.id, [[false, 'The road is wet.'], [true, 'I offer her my cloak.'], [false, 'She takes it.']]);
+    assert.ok((await tp(`/chats/${fchat.id}/trackers`, 'POST', { defId: made.body.id })).status < 300);
+    const set = await tp(`/chats/${fchat.id}/trackers/${made.body.id}/state`, 'PUT', {
+        state: { day: 'Day 3', time_of_day: 'dusk', elapsed: '~10 minutes', place: 'The north road', bonds: { Mira: MIRA }, people: { Mira: { wear: 'His cloak', gear: 'Bow', look: 'Braid', mannerism: 'Hums', want: 'Shelter' } } },
+    });
+    assert.ok(set.status < 300, JSON.stringify(set.body));
+
+    const all = (await me.api(`/chats/${fchat.id}/prompt`)).body.messages.map(m => m.content).join('\n');
+    assert.ok(all.includes('[Time: Day 3 · dusk · ~10 minutes][Place: The north road]'), all.slice(0, 600));
+    assert.ok(all.includes('[Bond: Demetri ↔ Mira | Stage: Wary Allies | Tenderness: 30% | Fear: 20% | Trust: 40% | Pull: 55% · Shift: +2 Trust: he kept her secret]'), all.slice(0, 800));
+    assert.ok(all.includes('[Wear: Mira — His cloak][Gear: Mira — Bow][Cast: Mira — Braid · Hums · Shelter]'));
+    assert.match(all, /<log>\n\[Time:/, 'the named macro fills the preset\'s own wrap');
+    assert.doesNotMatch(all, /\{#each|\{@name\}|\{\{trackers_plus/);
+
+    // the look: the state stored at the reply, for the page to draw under it
+    const looks = (await tp(`/chats/${fchat.id}/looks`)).body;
+    assert.equal(looks.trackers.length, 1);
+    assert.equal(looks.names.user, 'Demetri');
+    assert.ok(looks.states.some(s => s.state.bonds?.Mira?.trust === 40), JSON.stringify(looks.states));
+});
+
+test('a chat with no look template draws nothing under its replies', async () => {
+    const looks = (await tp(`/chats/${chatId}/looks`)).body;
+    assert.deepEqual(looks.trackers, []);
+    assert.deepEqual(looks.states, []);
+});

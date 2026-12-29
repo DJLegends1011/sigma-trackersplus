@@ -176,15 +176,18 @@ export function register(router, ctx) {
 
     // ---------------------------------------------------------------- the prompt
 
-    // every tracker of the chat as of message upTo, as the story model reads it
-    const trackersText = (db, chatId, upTo) => {
+    // every tracker of the chat as of message upTo, as the story model reads it; only, one tracker named
+    const trackersText = (db, chatId, upTo, only = null) => {
         if (!chatId || !Number.isInteger(upTo)) return '';
-        const list = bindingsOf(db, chatId);
+        const want = only ? String(only).trim().toLowerCase() : null;
+        const list = bindingsOf(db, chatId).filter(b => !want || b.name.trim().toLowerCase() === want);
         if (!list.length) return '';
         const messageAt = shownAt(db, chatId);
+        // a template's {user} and {char}: read once, only when some tracker has a template
+        const names = list.some(b => b.def.format?.text) ? (ctx.prompt.names(db, chatId) || {}) : {};
         return list.map((b) => {
             const held = stateAsOf(db, chatId, b.def_id, upTo, messageAt);
-            return held ? renderForPrompt(b.def, held.state) : '';
+            return held ? renderForPrompt(b.def, held.state, { user: names.userName, char: names.charName }) : '';
         }).filter(Boolean).join('\n\n');
     };
     // as of the newest message the reply follows; the block answers the macro, never the state, so a model's {{setvar}} never runs
@@ -199,7 +202,11 @@ export function register(router, ctx) {
             return where === 'at_depth' ? { text, position: where, depth: depth(db), role: role(db) } : { text, position: where, role: role(db) };
         },
     });
-    ctx.macros.add('trackers_plus', ({ db, chatId, lastSeq }) => trackersText(db, chatId, lastSeq));
+    // {{trackers_plus}} every tracker; {{trackers_plus::Bond}} the one of that name, for a preset that wraps each in its own tag
+    ctx.macros.add('trackers_plus', {
+        args: [{ name: 'tracker', optional: true }],
+        handler: ({ db, chatId, lastSeq, args }) => trackersText(db, chatId, lastSeq, args?.[0] || null),
+    });
 
     // The Chat Assistant's prompt has no extension blocks or macros in it, so it is told here: the chat's trackers
     // as of its newest message, inside the story material it reads as reference, fenced as data.
@@ -406,6 +413,23 @@ export function register(router, ctx) {
                     state: held?.state ?? null, at: heldView(held), current: !!held && held.seq === anchor.seq,
                 };
             }),
+        });
+    });
+
+    // the looks drawn under replies: each tracker with a look template, the states stored at each message, by seq.
+    // Only a state stored AT a message is drawn there (as a preset's own card is in its reply); the page checks
+    // each digest against the text it shows, so a swipe away hides the card the state was read against
+    router.get('/chats/:chatId/looks', ctx.requireChat, (req, res) => {
+        const { chatId } = req.params;
+        const list = bindingsOf(req.db, chatId).filter(b => typeof b.def.format?.look === 'string' && b.def.format.look.trim());
+        const names = list.length ? (ctx.prompt.names(req.db, chatId) || {}) : {};
+        const states = list.length ? req.db.prepare(`SELECT seq, def_id, digest, state FROM x_trackersplus_states
+            WHERE chat_id = ? AND def_id IN (${list.map(() => '?').join(',')}) ORDER BY seq`).all(chatId, ...list.map(b => b.def_id)) : [];
+        res.json({
+            chatId,
+            names: { user: names.userName || '', char: names.charName || '' },
+            trackers: list.map(b => ({ defId: b.def_id, name: b.name, look: b.def.format.look, position: b.position })),
+            states: states.map(r => ({ seq: r.seq, defId: r.def_id, digest: r.digest, state: definedPart(parsed(r.state) || {}) })),
         });
     });
 

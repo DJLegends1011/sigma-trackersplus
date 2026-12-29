@@ -5,6 +5,8 @@
 // A tracker definition and everything derived from it, for both halves; a new field kind is one entry
 // here.
 
+import { fillTemplate } from './template.js';
+
 export const KINDS = ['text', 'number', 'choice', 'boolean', 'list', 'group', 'rows', 'per-character'];
 
 // how often the model writes a field: after every reply, once and then kept, or never (the reader's own)
@@ -31,6 +33,8 @@ export const LIMITS = Object.freeze({
     name: 80, description: 300, heading: 200, prompt: 4000, icon: 40,
     label: 60, fieldPrompt: 1000, example: 200, option: 60, options: 30,
     fields: 80, depth: 3,
+    // a definition's own templates: how it reads in the prompt, and how it looks under a reply
+    formatText: 4000, formatLook: 40000,
     // what a state may hold, whatever a model answers
     text: 2000, listItems: 50, listItem: 200, rows: 100, people: 40, extraKeys: 20, extraValue: 1000,
     state: 65536,
@@ -86,6 +90,16 @@ export function validateDefinition(def) {
     for (const k of ['system', 'instruction']) {
         if (def.prompt?.[k] !== undefined && typeof def.prompt[k] !== 'string') problems.push(`The ${k} prompt is text.`);
         else if (text(def.prompt?.[k]).length > LIMITS.prompt) problems.push(`The ${k} prompt is at most ${LIMITS.prompt} characters.`);
+    }
+    if (def.format !== undefined && def.format !== null) {
+        if (!isObj(def.format)) problems.push('A format is an object with text and look.');
+        else {
+            for (const [k, cap, what] of [['text', LIMITS.formatText, 'prompt template'], ['look', LIMITS.formatLook, 'look template']]) {
+                const v = def.format[k];
+                if (v !== undefined && typeof v !== 'string') problems.push(`The ${what} is text.`);
+                else if (text(v).length > cap) problems.push(`The ${what} is at most ${cap} characters.`);
+            }
+        }
     }
     if (!Array.isArray(def.fields) || !def.fields.length) problems.push('A definition needs at least one field.');
     let count = 0;
@@ -162,6 +176,10 @@ export function normalizeDefinition(def) {
     if (text(def.heading)) out.heading = def.heading;
     out.prompt = { system: text(def.prompt?.system), instruction: text(def.prompt?.instruction) };
     out.fields = def.fields.map(field);
+    const format = {};
+    if (text(def.format?.text).trim()) format.text = def.format.text;
+    if (text(def.format?.look).trim()) format.look = def.format.look;
+    if (Object.keys(format).length) out.format = format;
     return out;
 }
 
@@ -374,8 +392,15 @@ export function definedPart(state) {
 
 /**
  * The state as text for the story model: labelled lines, nothing empty, no JSON; empty when nothing is set.
+ * A definition with its own prompt template reads as that template, filled: the shape its preset was written around.
+ * @param {{ user?: string, char?: string }} [names] what {user} and {char} read as in a template
  */
-export function renderForPrompt(def, state) {
+export function renderForPrompt(def, state, names = {}) {
+    if (typeof def?.format?.text === 'string' && def.format.text.trim()) {
+        const held = definedPart(state);
+        if (!Object.values(held).some(filled)) return '';
+        return fillTemplate(def.format.text, held, { vars: { user: names.user || 'User', char: names.char || 'Character' } }).trim();
+    }
     const lines = [];
     const emit = (fields, data, indent) => {
         for (const f of Array.isArray(fields) ? fields : []) {

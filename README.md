@@ -1,6 +1,6 @@
 # Trackers Plus
 
-Project Σ's bundled **Trackers**, with one addition: **the Chat Assistant can read them.** Ask it about a tracker, check a progress bar, or have it write a lorebook entry from what a tracker holds.
+Project Σ's bundled **Trackers**, with two additions: **the Chat Assistant can read them** (ask it about a tracker, check a progress bar, or have it write a lorebook entry from what a tracker holds), and **a tracker can keep a preset's own format and look**, so a preset's `<log>` or HUD can move to Trackers Plus without the story drifting.
 
 Everything else works as Trackers does: your own model updates each tracker after every reply, and the chat's prompt carries them as of the message it's answering. Requires Project Σ with extension API 2.7.
 
@@ -9,6 +9,29 @@ Everything else works as Trackers does: your own model updates each tracker afte
 1. Settings > Extensions: switch **Trackers Plus** on.
 2. In a chat, open the **Trackers Plus** window, and add a tracker from the examples or your own.
 3. Ask the Chat Assistant about it. It reads the same tracker text as the story's model, as of the chat's newest message.
+
+## A preset's own tracker, 1:1
+
+Many presets have the story's model write a tracker at the end of every reply (a `<log>`, a `<sola_hud>`), then dress it with regex. That costs the model tokens and attention every turn. Trackers Plus can keep the same tracker with your tracker model instead, in the preset's own shape:
+
+- **How it reads in the prompt** (`format.text`): the preset's own line format with the values put in, so the story model sees exactly what the preset was written around.
+- **How it looks under a reply** (`format.look`): the preset's own card HTML/CSS, drawn under each reply the state was read against, through the chat's own sanitizer like any regex card. SillyTavern's theme colours (`--SmartThemeQuoteColor` and the rest) map to the app's own.
+
+Both are templates: `{key}` puts a field in, `{#each people}…{/each}` repeats per character (`{@name}` is the name), `{#if key}…{else}…{/if}` shows only when set, and `{user}` / `{char}` are the names. Other braces (CSS, `{{macros}}`) stay as written. Edit them under **Its own format** in the editor.
+
+In the preset, replace the block that told the model to write the tracker with the macro, inside the preset's own wrap:
+
+```
+<log>
+{{trackers_plus::Fennec Log}}
+</log>
+```
+
+`{{trackers_plus::Name}}` is one tracker by name; `{{trackers_plus}}` is all of the chat's. When a preset carries the macro, set **Where it goes in the prompt** to *Only where a preset writes {{trackers_plus}}*, so it isn't sent twice. Switch off the preset's regex that drew the old tracker.
+
+`examples/fennec-r3-log.json` is Fennec-R3's `<log>` (Time, Place, Bond with its bond bars, Wear, Gear, Cast), field instructions copied from the preset. Import it from the editor's **From a file**.
+
+**Preset authors:** ship your tracker as a `tracker-<name>.json` beside the preset, and the macro in the preset where the tracker goes.
 
 ## Coming from the bundled Trackers
 
@@ -24,10 +47,10 @@ Everything Trackers does, in its own tables (`x_trackersplus_defs`, `x_trackersp
 
 ## Credit
 
-A fork of the Trackers extension bundled with Project Σ, copyright (c) 2026 Sillyanonymous, under the MIT license in `LICENSE`. The changes here are the Assistant hook, the names of the tables, macro and window, and the tests.
+A fork of the Trackers extension bundled with Project Σ, copyright (c) 2026 Sillyanonymous, under the MIT license in `LICENSE`. The changes here are the Assistant hook, a tracker's own format and look (`client/template.js`, `client/looks.js`), the macro's tracker argument, the names of the tables, macro and window, and the tests.
 
 ## Develop
 
 ```
-node --test          # SIGMA_DIR=<Project Σ checkout> when it is not ../../../../ProjectSigma-main
+node --test test/*.test.mjs    # SIGMA_DIR=<Project Σ checkout> when it is not ../../../../ProjectSigma-main
 ```

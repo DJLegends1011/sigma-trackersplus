@@ -156,6 +156,14 @@ export function createEditor(ctx) {
                 <textarea class="cl-input tkr-ed-area" data-ed-def="prompt.instruction" rows="2">\n${esc(def.prompt?.instruction || '')}</textarea></label>
             <label class="tkr-ed-field"><span>Heading in the prompt</span>
                 <input type="search" autocomplete="one-time-code" class="cl-input" data-ed-def="heading" value="${esc(def.heading || '')}" placeholder="${esc(def.name)}"></label>
+            <details class="tkr-ed-format"${def.format?.text || def.format?.look ? ' open' : ''}>
+                <summary>Its own format <span class="tkr-ed-item-meta">optional</span></summary>
+                <p class="tkr-ed-hint">Write the tracker the way a preset does, and the values go in: {key} for a field, {#each people}…{/each} once per character with {@name} for the name, {#if key}…{/if} only when it's set, {user} and {char} for the names.</p>
+                <label class="tkr-ed-field"><span>How it reads in the prompt</span>
+                    <textarea class="cl-input tkr-ed-area tkr-ed-code" data-ed-def="format.text" rows="4" placeholder="Empty: labelled lines under the heading">\n${esc(def.format?.text || '')}</textarea></label>
+                <label class="tkr-ed-field"><span>How it looks under a reply</span>
+                    <textarea class="cl-input tkr-ed-area tkr-ed-code" data-ed-def="format.look" rows="4" placeholder="Empty: nothing under the reply, only the Trackers window">\n${esc(def.format?.look || '')}</textarea></label>
+            </details>
             <h4 class="tkr-ed-sub">Fields</h4>
             <p class="tkr-ed-hint">What the tracker keeps. A field's instruction is what teaches its model to fill it in; a field with none usually comes back empty or wrong. {{user}} and {{char}} work in the instructions and the prompts, never in a label.</p>
             <div class="tkr-ed-fields">${(def.fields || []).map((f, i) => fieldHtml(f, [i], def.fields.length)).join('')}</div>
@@ -264,6 +272,11 @@ export function createEditor(ctx) {
     function setDef(dotted, raw) {
         if (dotted.startsWith('prompt.')) {
             draft.prompt = { ...(draft.prompt || {}), [dotted.slice(7)]: raw };
+        } else if (dotted.startsWith('format.')) {
+            const format = { ...(draft.format || {}), [dotted.slice(7)]: raw };
+            for (const k of Object.keys(format)) if (!format[k]) delete format[k];
+            if (Object.keys(format).length) draft.format = format;
+            else delete draft.format;
         } else if (raw === '' && (dotted === 'heading' || dotted === 'icon')) {
             delete draft[dotted];
         } else {

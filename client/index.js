@@ -5,6 +5,7 @@
 import { mountTrackers } from './panel.js';
 import { stateHtml, setEscaper } from './render.js';
 import { createEditor } from './editor.js';
+import { mountLooks } from './looks.js';
 import { SETTING_LIMITS, settingNumber } from './model.js';
 
 const ID = 'trackersplus';
@@ -18,6 +19,8 @@ export default {
 
         // the definition editor, one dialog the window and the settings open
         const editor = createEditor(ctx);
+        // a tracker's own look under each reply it was read against
+        mountLooks(ctx);
 
         let view = null;
         ctx.ui.addChatWindow({
