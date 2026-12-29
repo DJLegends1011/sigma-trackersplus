@@ -163,6 +163,7 @@ export function createEditor(ctx) {
                     <textarea class="cl-input tkr-ed-area tkr-ed-code" data-ed-def="format.text" rows="4" placeholder="Empty: labelled lines under the heading">\n${esc(def.format?.text || '')}</textarea></label>
                 <label class="tkr-ed-field"><span>How it looks under a reply</span>
                     <textarea class="cl-input tkr-ed-area tkr-ed-code" data-ed-def="format.look" rows="4" placeholder="Empty: nothing under the reply, only the Trackers window">\n${esc(def.format?.look || '')}</textarea></label>
+                <label class="tkr-ed-check"><input type="checkbox" data-ed-def="format.lookRegex"${def.format?.lookRegex ? ' checked' : ''}> <span>Draw it with the chat's regex scripts instead: the preset's own cards draw it, as they would its narrator's tracker</span></label>
             </details>
             <h4 class="tkr-ed-sub">Fields</h4>
             <p class="tkr-ed-hint">What the tracker keeps. A field's instruction is what teaches its model to fill it in; a field with none usually comes back empty or wrong. {{user}} and {{char}} work in the instructions and the prompts, never in a label.</p>
@@ -287,7 +288,7 @@ export function createEditor(ctx) {
 
     function onInput(e) {
         const d = e.target.closest('[data-ed-def]');
-        if (d && draft) { setDef(d.dataset.edDef, d.value); return; }
+        if (d && draft) { setDef(d.dataset.edDef, d.type === 'checkbox' ? d.checked : d.value); return; }
         const f = e.target.closest('[data-ed-field]');
         if (f && draft && f.tagName !== 'SELECT') setField(f.dataset.edField, f.value, false);
     }

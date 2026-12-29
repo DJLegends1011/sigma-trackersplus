@@ -105,3 +105,28 @@ test('the Fennec example skips a meter it has no number for, and shows a 0', () 
     assert.equal(out, '[Bond: M ↔ Juri | Stage: Teasing | Fear: 0% | Trust: 20% · Shift: +1]');
     assert.doesNotMatch(out, /: %/);
 });
+
+test('{@index}, {#if @first} and {#if @last} mark the ends of a list', () => {
+    const t = '{#each xs}{#if !@first}, {/if}{@index}:{.}{#if @last}.{/if}{/each}';
+    assert.equal(fillTemplate(t, { xs: ['a', 'b', 'c'] }), '1:a, 2:b, 3:c.');
+    assert.equal(fillTemplate(t, { xs: ['a'] }), '1:a.');
+    assert.equal(fillTemplate('{#each p}{#if @first}{#if @last}one{else}first{/if}{/if}{/each}', { p: { A: {} } }), 'one');
+});
+
+test('drawing with the chat\'s regex is kept only beside a prompt template, and must be on or off', () => {
+    assert.equal(normalizeDefinition({ ...BOND, format: { text: 'x', lookRegex: true } }).format.lookRegex, true);
+    assert.equal(normalizeDefinition({ ...BOND, format: { look: '<b>x</b>', lookRegex: true } }).format.lookRegex, undefined);
+    assert.ok(validateDefinition({ ...BOND, format: { text: 'x', lookRegex: 'yes' } }).some(p => /regex/.test(p)));
+});
+
+test('the Sola example reads in Sola\'s own shape, digest included', () => {
+    const sola = normalizeDefinition(JSON.parse(fs.readFileSync(new URL('../examples/sola-v5.1-flame-hud.json', import.meta.url), 'utf8')));
+    assert.deepEqual(validateDefinition(sola), []);
+    const state = reconcile(sola, {
+        day: 42, time: 'Dusk', movement: 'DEVELOP',
+        feelings: { Charles: { iw: 1, t: 1, f: 2, d: 3, y: 2 }, Jessica: { iw: 2, t: 0, f: 2, d: 1, y: 1, y_move: '↑' } },
+    }, blankState(sola));
+    const out = renderForPrompt(sola, state, { user: 'M' });
+    assert.ok(out.startsWith('<sola_hud digest="Day 42 · Dusk · DEVELOP · Charles: T1 F2 D3 Y2 · Jessica: T0 F2 D1 Y1">\n<sola_board>\n</sola_board>\n<fengine>\nCharles:\nIW=1 | T=1 | F=2 | D=3 | Y=2\n\nJessica:\nIW=2 | T=0 | F=2 | D=1 | Y=1↑\n</fengine>'), out);
+    assert.ok(out.endsWith('</sola_hud>'));
+});

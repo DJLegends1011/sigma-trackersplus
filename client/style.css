@@ -624,3 +624,4 @@ html.cl-mobile .tkr-item:hover { background: var(--cl-ghost-faint); }
 .tkr-ed-code { font-family: var(--font-mono, ui-monospace, monospace); font-size: var(--font-xs); }
 /* a look under a reply: the template's own HTML, given room from the prose above it */
 .tkr-look { margin-top: var(--space-sm); }
+.tkr-ed-check { display: flex; align-items: flex-start; gap: var(--space-sm); font-size: var(--font-sm); color: var(--text-secondary); }

@@ -422,14 +422,17 @@ export function register(router, ctx) {
     // each digest against the text it shows, so a swipe away hides the card the state was read against
     router.get('/chats/:chatId/looks', ctx.requireChat, (req, res) => {
         const { chatId } = req.params;
-        const list = bindingsOf(req.db, chatId).filter(b => typeof b.def.format?.look === 'string' && b.def.format.look.trim());
+        const list = bindingsOf(req.db, chatId).filter(b => (typeof b.def.format?.look === 'string' && b.def.format.look.trim()) || b.def.format?.lookRegex === true);
         const names = list.length ? (ctx.prompt.names(req.db, chatId) || {}) : {};
         const states = list.length ? req.db.prepare(`SELECT seq, def_id, digest, state FROM x_trackersplus_states
             WHERE chat_id = ? AND def_id IN (${list.map(() => '?').join(',')}) ORDER BY seq`).all(chatId, ...list.map(b => b.def_id)) : [];
         res.json({
             chatId,
             names: { user: names.userName || '', char: names.charName || '' },
-            trackers: list.map(b => ({ defId: b.def_id, name: b.name, look: b.def.format.look, position: b.position })),
+            // a tracker drawn with the chat's regex is sent whole: the page reads it as the prompt does, then runs the scripts
+            trackers: list.map(b => (b.def.format.lookRegex === true
+                ? { defId: b.def_id, name: b.name, lookRegex: true, def: b.def, position: b.position }
+                : { defId: b.def_id, name: b.name, look: b.def.format.look, position: b.position })),
             states: states.map(r => ({ seq: r.seq, defId: r.def_id, digest: r.digest, state: definedPart(parsed(r.state) || {}) })),
         });
     });

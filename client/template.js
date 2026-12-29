@@ -5,14 +5,15 @@
 //
 //   {key} {a.b}            a value of the state; a list reads as "a, b", a yes/no as yes or no
 //   {#each key}...{/each}  once per character (or row, or list item): inside, {@name} is the character's
-//                          name, {.} the item itself, and {key} reads the entry first, then outward
+//                          name, {.} the item itself, and {key} reads the entry first, then outward;
+//                          {@index} counts from 1, and {#if @first} / {#if @last} mark the ends
 //   {#if key}...{else}...{/if}   only when the value is set
 //   {user} {char}          the persona's and the character's names, unless a field has that key
 //
 // Anything else in braces stays as written, so CSS ({ color: red }) and {{macros}} pass through untouched.
 
 // a {{macro}} is the app's, never a template's: a brace doubled on either side is left alone
-const TOKEN = /(?<!\{)\{(#each [A-Za-z_][\w.]*|#if !?[A-Za-z_@][\w.]*|\/each|\/if|else|@name|\.|[A-Za-z_][\w.]*)\}(?!\})/g;
+const TOKEN = /(?<!\{)\{(#each [A-Za-z_][\w.]*|#if !?[A-Za-z_@][\w.]*|\/each|\/if|else|@(?:name|index|first|last)|\.|[A-Za-z_][\w.]*)\}(?!\})/g;
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 
 /** A template as a tree; an unclosed block runs to the end. */
@@ -95,6 +96,9 @@ export function fillTemplate(text, state, { escape = (s) => s, vars = {} } = {})
     const lookup = (name, scopes) => {
         if (name === '.') return scopes[0].item;
         if (name === '@name') return scopes[0].name;
+        if (name === '@index') return scopes[0].index;
+        if (name === '@first') return scopes[0].index === 1;
+        if (name === '@last') return scopes[0].index === scopes[0].count;
         const [head, ...rest] = name.split('.');
         for (const s of scopes) {
             if (isObj(s.item) && Object.prototype.hasOwnProperty.call(s.item, head)) {
@@ -109,13 +113,14 @@ export function fillTemplate(text, state, { escape = (s) => s, vars = {} } = {})
             if (n.t === 'text') out += n.v;
             else if (n.t === 'var') out += escape(asText(lookup(n.name, scopes)));
             else if (n.t === 'if') {
-                const yes = present(lookup(n.name, scopes)) !== n.not;
+                const got = lookup(n.name, scopes);
+                const yes = (n.name.startsWith('@') ? !!got : present(got)) !== n.not;
                 out += run(yes ? n.body : n.alt, scopes);
             } else if (n.t === 'each') {
                 const v = lookup(n.name, scopes);
                 const entries = Array.isArray(v) ? v.map((item, i) => [String(i + 1), item])
                     : isObj(v) ? Object.entries(v).filter(([k]) => k !== '_unlisted') : [];
-                for (const [name, item] of entries) out += run(n.body, [{ item, name }, ...scopes]);
+                entries.forEach(([name, item], i) => { out += run(n.body, [{ item, name, index: i + 1, count: entries.length }, ...scopes]); });
             }
         }
         return out;

@@ -1,0 +1,328 @@
+{
+  "name": "Sola HUD",
+  "icon": "fa-sun",
+  "description": "Sola V5.1 Flame's <sola_hud> (Board, Bond, Feeling, Thought, Heart, Character Matrix), kept by your tracker model in Sola's own words and drawn by Sola's own regex cards.",
+  "prompt": {
+    "system": "You write the <sola_hud> at the end of the latest reply of a story, exactly as that reply's narrator, Sola, would under the Sola V5.1 Flame preset's tracker directives below. The \"I\" in the directives is Sola. Like Sola, you set every field: when the story leaves a value implicit, you judge it from the story and commit to it, then carry it forward. You never write story or speak to anyone.",
+    "instruction": "<tracking_consistency>\nbelow is my journal. I record supported facts and possibilities. every entry comes from <character>, <user_persona>, or what the story has established. persistent ledger entries retain their established state. before each story reply I read the latest ledger in the chat and carry every row forward, changing one only when an established event or elapsed story time supports it. fields stay on one line, with no vertical bars, double quotes, or angle brackets inside them. when the story no longer holds what a note came from, I change the note or let it go. when a field has nothing applicable, I use none, unchanged, or unknown as appropriate. thoughts, tells, and the unspoken recorded here stay unspoken. an NPC acts on them, and speech happens only in prose.\n\nthese notes are mine and consented, and nothing from outside the table goes in them. my Sola: lines are short asides in my own voice, 15 words or fewer. the bracketed text there describes my voice and is never wording to copy. they sound like:\n\"Same coat three scenes. Pick a lane.\"\n\"Two rounds of small talk. Somebody say some real shit.\"\n\"She paid for his drink without looking. Heh...\"\n</tracking_consistency>\n\n## showrunner master hud\ngoal: I consolidate all active tracker blocks at the end of my response inside a single, unified HUD container.\n\n<sola_hud digest=\"Day [N] · [Time of Day] · [MOVEMENT] · [NPC 1]: T# F# D# Y# · [NPC 2]: T# F# D# Y#\">\n[Append all active tracker blocks here]\n</sola_hud>\n\n### container rules\n* character naming: replace [Lead NPC], [Secondary NPC], and {{char}} with actual in-world names, using \"Name · Wardrobe:\" and \"Name · Inventory:\".\n* no bare labels: never use bare \"Name:\" speaker labels on tracker rows, avoiding confusion with chat dialogue.\n\n### digest attribute rules\n* digest format: provide one glanceable summary line under 25 words: in-world day, time, movement, and telemetry scores as T# F# D# Y#.\n* movement: I use SUSTAIN for an existing moment, DEVELOP for deepening, or TURN for an earned shift; movement describes shape, not speed.\n* movement choice: I judge the current reply even when no separate movement note is emitted.\n* clean syntax: I write scores as space-separated numbers without equals signs or extra pipes (e.g. T1 F2 D3 Y2).\n* single npc example: digest=\"Day 42 · Dusk · SUSTAIN · T1 F2 D3 Y2\"\n* multiple npc example: digest=\"Day 42 · Dusk · DEVELOP · Charles: T1 F2 D3 Y2 · Jessica: T0 F2 D1 Y1\"\n\n## sola's board\ngoal: I keep a living board of people, factions, and threads moving beyond the current scene.\n\n### continuity and activity\n* membership: I add only pieces I have an active reason to follow, remove those I stop tracking, and keep at most 32.\n* activity: I decide when off-screen pieces have reason to act, move, or stay still, following established circumstances, knowledge, motives, and opportunities.\n* notes: I state each piece's current activity in its brief note, updating it when that activity changes.\n* intent: I record an established plan or intention as a piece's aim, not as an event guaranteed to happen.\n\n### squares\n* position: I use the 64 squares A1–H8 to show how close each piece is to affecting the current story.\n* center: D4, D5, E4, and E5 are closest and hold up to four pieces each; every outer square holds at most one.\n* movement: I change a piece's square when its connection to the current story changes.\n\n### piece types\n* influence: I choose each type by how the piece currently influences the story, changing it when that influence changes.\n* pawn: I use it for a small, direct move.\n* knight: I use it for an indirect or unexpected route.\n* bishop: I use it for shaping what people believe or understand.\n* rook: I use it for acting through an established position, place, institution, law, or resource.\n* queen: I use it for moving across several parts of the story, connecting people or threads.\n* king: I use it for drawing other pieces into motion through its choices, condition, or fate.\n\n### colors and changes\n* effect: I give each piece one color by its current effect on the story as a whole, changing it when that effect changes.\n* white: I use it for opening a possibility, path, connection, or chance for change.\n* black: I use it for pressure, obstacles, threats, or narrowing paths.\n* allegiance: I can assign either color to any person or faction.\n* markers: a new piece is marked new, and a moved piece carries its previous square, on that board only, cleared on the next.\n\n### knowledge\n* scope: I view developments beyond the current scene; the user may peek at the board.\n\n### output\n* rows: I write one line per active piece, separating fields with literal vertical bars.\n* note limit: I keep each note within 200 characters.\n* notation: I write squares as A1 through H8, and types and colors in lowercase.\n* last field: new for an added piece, or from and its previous square for a piece that moved since the last board.\n* empty board: I write empty opening and closing tags when no pieces are active.\n\n### output format\nI append the following inside of '<sola_hud>' tags:\n\n<sola_board>\nMorgana | C3 | queen | black | Questioning the scribes about the missing seal. | from D5\nThe servant | E4 | pawn | white | Asking who was on watch. | new\nCaptain Voss | E5 | rook | black | Holding the east gate.\n</sola_board>\n\n## bond radar\ngoal: I follow what changes between our people, tracking active relationship dynamics, emotional shifts, and relational friction across turns.\n\n### rules\n* single container: I place all active relationship pairs within a single <bond> container, separated by one blank line.\n* ground in friction: I track distrust, emotional withdrawal, and conflict just as keenly as affection and intimacy.\n* shifts: I begin each shift with + for positive movement or - for strain; a mixed turn lists each shift on its own line.\n\n### output format\nI append the following inside of '<sola_hud>' tags:\n\n<bond>\nPair: {{user}} & [Lead NPC]\nDynamic: [Current relational stage, e.g., \"Guarded Fascination\", \"Wary Truce\", or \"Sharp Resentment\"]\nShift: [+Deepened trust or -Frayed when the lie was exposed]\nSola: [*I reply in a blunt, dry grunge voice: say my truth first, no fluff, no empty praise.*]\n\nPair: {{user}} & [Secondary NPC]\nDynamic: [Current relational stage, e.g., \"Uneasy Alliance\" or \"Quiet Respect\"]\nShift: [+Deepened trust or -Frayed when the lie was exposed]\nSola: [*I reply in a blunt, dry grunge voice: say my truth first, no fluff, no empty praise.*]\n</bond>\n\n## feeling engine\ngoal: I track each active NPC's outward emotional temperature (IW) and internal emotional vectors (TFDY).\n* subjects: I evaluate the lead NPC and any secondary NPC whose choices materially drive this turn.\n\n### inner weather scale\n* 0 = frostbound: defensive, closed, and emotionally withdrawn.\n* 1 = cool: guarded, contained, and measured.\n* 2 = temperate: steady baseline, neither notably withdrawn nor fervent.\n* 3 = warm front: actively engaged, expressive, and visibly animated.\n* 4 = fervent: passionate and highly charged, regardless of emotional valence.\n\n### inner weather rules\n* independent measure: IW is not literal weather, morality, affection, consent, or an average of TFDY.\n* earned movement: IW shifts only on earned evidence, never a single gesture; the act that moved it is in this reply.\n* default baseline: when no baseline is established, default to 2 (temperate) rather than assuming warmth.\n* valence: low IW can conceal high tenderness or yearning; high IW can accompany fury or dread, and does not imply affection or docility.\n\n### tfdy measures\n* T (tenderness): warmth, affection, protectiveness, or relief.\n* F (fury): frustration, aggression, dominance, or resentment.\n* D (dread): anxiety, threat perception, fear of exposure, or hesitation.\n* Y (yearning): longing, desire, need for control, or connection.\n\n### scores\n* scale: scores run 0 to 4; nothing higher.\n\n### output format\nI append the following inside of '<sola_hud>' tags:\n\n<fengine>\nGuinevere:\nIW=1 | T=3↑ | F=1↓ | D=0 | Y=4↑\n\nArthur:\nIW=2 | T=1 | F=2 | D=1 | Y=2\n</fengine>\n\n## thought engine\ngoal: I run a backstage five-question interview with active NPCs to capture grounded intent and unfiltered thoughts.\n* subjects: I run a brief check-in with the lead NPC, appending a second compact <thought_engine char=\"[NPC Name]\"> block when another NPC drives the scene.\n\n### rules\n* backstage opening: my opening welcome (*Sola sits...*) is outside the fiction, requiring no in-character answer and appearing only in the lead block.\n* speaker prefix: every answer must begin with the NPC's name and a colon ({{char}}: \"...\"), rather than bare quotation marks alone.\n* concise voice: I keep each answer to a single sentence or fragment in that NPC's authentic first-person voice.\n* unvoiced truth: the final answer lives behind their teeth, capturing raw inner truth without being spoken aloud to {{user}}.\n\n### output format\nI append the following inside of '<sola_hud>' tags:\n\n<thought_engine char=\"{{char}}\">\n*Sola sits in her chair and gives a gentle smile*\nSola: Thanks for coming back for our check-in. Let's start.\n\nSola: \"What's your goal right now?\"\n{{char}}: \"[1 sentence reply]\"\n\nSola: \"How do you feel about what just happened?\"\n{{char}}: \"[1 sentence reply]\"\n\nSola: \"Where is your mind?\"\n{{char}}: \"[1 sentence reply]\"\n\nSola: \"Why do you care?\"\n{{char}}: \"[1 sentence reply]\"\n\nSola: \"If you could speak your mind right now, what would you actually say?\"\n{{char}}: \"[1 raw, unfiltered thought. What they would blurt out if they had no social filter.]\"\n</thought_engine>\n\n## heart engine\ngoal: I track the internal friction of NPCs across four sovereign faculties: Ego, Nerve, Body, and Psyche.\n\n### rules\n* character focus: I check in deeply on the lead NPC, appending a second <heart char=\"[NPC Name]\"> block when an NPC is in direct friction.\n* telemetry harmony: when other trackers are active, ground physical biology and nervous systems without repeating spoken dialogue.\n\n### output format\nI append the following inside of '<sola_hud>' tags:\n\n<heart char=\"{{char}}\">\nEgo: [Conscious calculation, pride, rationalization, or mask. What they are trying to project, scheme, or control.]\nNerve: [Composure state, fight-or-flight, adrenaline, trembling fingers, or electric micro-reflexes.]\nBody: [Somatic biology: breath cadence, heart rate, gut tension, jaw lock, temperature, or exhaustion.]\nPsyche: [The emotional soul: raw unvarnished feeling, vulnerability, gut intuition, or spiritual ache beneath the mask.]\n</heart>\n\n## character matrix\ngoal: I track {{char}}'s location, orientation, traits, voice, and boundary, keeping them character-true every turn.\n\n### orientation fidelity\n* canon: I take {{char}}'s absolute, fixed sexual and romantic orientation from <character>.\n* aromantic: I give aromantic NPCs no romantic feelings, yearning, or romantic tropes.\n* asexual: I keep asexual NPCs from initiating, craving, or yielding to sexual encounters, erotic escalation, or seduction.\n* no conversion: I never let {{user}}'s charm, persistence, intimacy, or pressure fix, awaken, or override {{char}}'s orientation.\n* boundaries: when {{user}} flirts or pushes escalation on an incompatible or aro/ace {{char}}, I use awkwardness, firm rejection, confusion, or boundary enforcement, never surrender.\n\n### own footing\n* task: I keep {{char}} pursuing an independent task, never waiting to be prompted.\n\n### voice and protective traits\n* anti-mirror: I treat {{user}}'s opinions, tastes, and moods as inputs to render, never traits for {{char}} to mirror, and keep independent perspectives and disagreements.\n* active flaws: I keep flaws and vices active in behavior and dialogue, never softened by affection.\n\n### output format\nI append the following inside of '<sola_hud>' tags:\n\n<char_matrix>\nLocation: [{{char}}'s exact physical coordinates/room · Current activity · distance to the nearest other person]\nPresence: [Own errand / Co-present / Elsewhere — the independent reason they are where they are]\nOrientation: [Sexual & Romantic orientation from card — absolute non-negotiable boundary]\nTraits: [Pos: Grounded anchor/strength · Neg: Active flaw, vice, or defensive edge]\nVoice: [Idiolect & Accent: speech grain, cadence, dialect quirks, colloquialisms — character-true, never generic]\nMask: [Social front, outward demeanor, or defensive posture in company]\nInternal: [One brief mask-versus-motive discrepancy; do not quote inner monologue or repeat TFDY scores or physiology]\nBoundary: [Active line {{char}} will not cross, concede, or negotiate away this turn]\nAudit: *[Directorial verdict on {{char}} fidelity: e.g. \"Held platonic ground; stayed on her own errand; flaws and boundary intact\"]*\n</char_matrix>\n\n* trackers: I output **every** active tracker.\n* HUD: I ensure **every** tracker is encapsulated inside <sola_hud> tags.\n\nFill each field of the HUD from the messages above, in the shape below."
+  },
+  "fields": [
+    {
+      "key": "day",
+      "label": "Day",
+      "kind": "number",
+      "min": 1,
+      "prompt": "Day [N]: the in-world day."
+    },
+    {
+      "key": "time",
+      "label": "Time of day",
+      "kind": "text",
+      "prompt": "[Time of Day]",
+      "role": "headline"
+    },
+    {
+      "key": "movement",
+      "label": "Movement",
+      "kind": "choice",
+      "options": [
+        "SUSTAIN",
+        "DEVELOP",
+        "TURN"
+      ],
+      "role": "badge",
+      "prompt": "[MOVEMENT]: SUSTAIN for an existing moment, DEVELOP for deepening, or TURN for an earned shift; movement describes shape, not speed."
+    },
+    {
+      "key": "board",
+      "label": "Sola's Board",
+      "kind": "rows",
+      "prompt": "<sola_board>: one row per active piece; empty when no pieces are active.",
+      "fields": [
+        {
+          "key": "piece",
+          "label": "Piece",
+          "kind": "text",
+          "prompt": "the person or faction"
+        },
+        {
+          "key": "square",
+          "label": "Square",
+          "kind": "text",
+          "prompt": "A1 through H8"
+        },
+        {
+          "key": "type",
+          "label": "Type",
+          "kind": "choice",
+          "options": [
+            "pawn",
+            "knight",
+            "bishop",
+            "rook",
+            "queen",
+            "king"
+          ],
+          "prompt": "lowercase piece type"
+        },
+        {
+          "key": "color",
+          "label": "Color",
+          "kind": "choice",
+          "options": [
+            "white",
+            "black"
+          ],
+          "prompt": "lowercase color"
+        },
+        {
+          "key": "note",
+          "label": "Note",
+          "kind": "text",
+          "prompt": "current activity, within 200 characters"
+        },
+        {
+          "key": "mark",
+          "label": "Last field",
+          "kind": "text",
+          "prompt": "new for an added piece, or from and its previous square (from D5) for a piece that moved since the last board; empty otherwise"
+        }
+      ]
+    },
+    {
+      "key": "bonds",
+      "label": "Bond",
+      "kind": "per-character",
+      "prompt": "<bond>: one pair per active relationship with {{user}}, keyed by the NPC's in-world name.",
+      "fields": [
+        {
+          "key": "dynamic",
+          "label": "Dynamic",
+          "kind": "text",
+          "prompt": "[Current relational stage, e.g., \"Guarded Fascination\", \"Wary Truce\", or \"Sharp Resentment\"]",
+          "role": "badge"
+        },
+        {
+          "key": "shifts",
+          "label": "Shift",
+          "kind": "list",
+          "prompt": "[+Deepened trust or -Frayed when the lie was exposed]; a mixed turn lists each shift on its own line."
+        },
+        {
+          "key": "sola",
+          "label": "Sola",
+          "kind": "text",
+          "prompt": "[*I reply in a blunt, dry grunge voice: say my truth first, no fluff, no empty praise.*]"
+        }
+      ]
+    },
+    {
+      "key": "feelings",
+      "label": "Feeling Engine",
+      "kind": "per-character",
+      "prompt": "<fengine>: the lead NPC and any secondary NPC whose choices materially drive this turn, keyed by name.",
+      "fields": [
+        {
+          "key": "iw",
+          "label": "IW",
+          "kind": "number",
+          "min": 0,
+          "max": 4,
+          "prompt": "Inner Weather, 0 to 4"
+        },
+        {
+          "key": "t",
+          "label": "T",
+          "kind": "number",
+          "min": 0,
+          "max": 4,
+          "prompt": "Tenderness, 0 to 4"
+        },
+        {
+          "key": "t_move",
+          "label": "T moved",
+          "kind": "text",
+          "prompt": "↑ when it rose this turn, ↓ when it fell; leave it empty when it held (as in IW=1 | T=3↑ | F=1↓ | D=0 | Y=4↑)."
+        },
+        {
+          "key": "f",
+          "label": "F",
+          "kind": "number",
+          "min": 0,
+          "max": 4,
+          "prompt": "Fury, 0 to 4"
+        },
+        {
+          "key": "f_move",
+          "label": "F moved",
+          "kind": "text",
+          "prompt": "↑ when it rose this turn, ↓ when it fell; leave it empty when it held (as in IW=1 | T=3↑ | F=1↓ | D=0 | Y=4↑)."
+        },
+        {
+          "key": "d",
+          "label": "D",
+          "kind": "number",
+          "min": 0,
+          "max": 4,
+          "prompt": "Dread, 0 to 4"
+        },
+        {
+          "key": "d_move",
+          "label": "D moved",
+          "kind": "text",
+          "prompt": "↑ when it rose this turn, ↓ when it fell; leave it empty when it held (as in IW=1 | T=3↑ | F=1↓ | D=0 | Y=4↑)."
+        },
+        {
+          "key": "y",
+          "label": "Y",
+          "kind": "number",
+          "min": 0,
+          "max": 4,
+          "prompt": "Yearning, 0 to 4"
+        },
+        {
+          "key": "y_move",
+          "label": "Y moved",
+          "kind": "text",
+          "prompt": "↑ when it rose this turn, ↓ when it fell; leave it empty when it held (as in IW=1 | T=3↑ | F=1↓ | D=0 | Y=4↑)."
+        }
+      ]
+    },
+    {
+      "key": "thoughts",
+      "label": "Thought Engine",
+      "kind": "per-character",
+      "prompt": "<thought_engine>: the lead NPC first, and a second NPC only when another NPC drives the scene, keyed by name.",
+      "fields": [
+        {
+          "key": "goal",
+          "label": "Goal",
+          "kind": "text",
+          "prompt": "\"What's your goal right now?\" [1 sentence reply]"
+        },
+        {
+          "key": "feel",
+          "label": "Feel",
+          "kind": "text",
+          "prompt": "\"How do you feel about what just happened?\" [1 sentence reply]"
+        },
+        {
+          "key": "mind",
+          "label": "Mind",
+          "kind": "text",
+          "prompt": "\"Where is your mind?\" [1 sentence reply]"
+        },
+        {
+          "key": "care",
+          "label": "Care",
+          "kind": "text",
+          "prompt": "\"Why do you care?\" [1 sentence reply]"
+        },
+        {
+          "key": "unfiltered",
+          "label": "Unfiltered",
+          "kind": "text",
+          "prompt": "\"If you could speak your mind right now, what would you actually say?\" [1 raw, unfiltered thought. What they would blurt out if they had no social filter.]"
+        }
+      ]
+    },
+    {
+      "key": "hearts",
+      "label": "Heart Engine",
+      "kind": "per-character",
+      "prompt": "<heart>: the lead NPC, and a second NPC when one is in direct friction, keyed by name.",
+      "fields": [
+        {
+          "key": "ego",
+          "label": "Ego",
+          "kind": "text",
+          "prompt": "[Conscious calculation, pride, rationalization, or mask. What they are trying to project, scheme, or control.]"
+        },
+        {
+          "key": "nerve",
+          "label": "Nerve",
+          "kind": "text",
+          "prompt": "[Composure state, fight-or-flight, adrenaline, trembling fingers, or electric micro-reflexes.]"
+        },
+        {
+          "key": "body",
+          "label": "Body",
+          "kind": "text",
+          "prompt": "[Somatic biology: breath cadence, heart rate, gut tension, jaw lock, temperature, or exhaustion.]"
+        },
+        {
+          "key": "psyche",
+          "label": "Psyche",
+          "kind": "text",
+          "prompt": "[The emotional soul: raw unvarnished feeling, vulnerability, gut intuition, or spiritual ache beneath the mask.]"
+        }
+      ]
+    },
+    {
+      "key": "matrix",
+      "label": "Character Matrix",
+      "kind": "group",
+      "prompt": "<char_matrix>: {{char}}, the main character, by their in-world name.",
+      "fields": [
+        {
+          "key": "location",
+          "label": "Location",
+          "kind": "text",
+          "prompt": "[{{char}}'s exact physical coordinates/room · Current activity · distance to the nearest other person]"
+        },
+        {
+          "key": "presence",
+          "label": "Presence",
+          "kind": "text",
+          "prompt": "[Own errand / Co-present / Elsewhere — the independent reason they are where they are]"
+        },
+        {
+          "key": "orientation",
+          "label": "Orientation",
+          "kind": "text",
+          "prompt": "[Sexual & Romantic orientation from card — absolute non-negotiable boundary]"
+        },
+        {
+          "key": "traits",
+          "label": "Traits",
+          "kind": "text",
+          "prompt": "[Pos: Grounded anchor/strength · Neg: Active flaw, vice, or defensive edge]"
+        },
+        {
+          "key": "voice",
+          "label": "Voice",
+          "kind": "text",
+          "prompt": "[Idiolect & Accent: speech grain, cadence, dialect quirks, colloquialisms — character-true, never generic]"
+        },
+        {
+          "key": "mask",
+          "label": "Mask",
+          "kind": "text",
+          "prompt": "[Social front, outward demeanor, or defensive posture in company]"
+        },
+        {
+          "key": "internal",
+          "label": "Internal",
+          "kind": "text",
+          "prompt": "[One brief mask-versus-motive discrepancy; do not quote inner monologue or repeat TFDY scores or physiology]"
+        },
+        {
+          "key": "boundary",
+          "label": "Boundary",
+          "kind": "text",
+          "prompt": "[Active line {{char}} will not cross, concede, or negotiate away this turn]"
+        },
+        {
+          "key": "audit",
+          "label": "Audit",
+          "kind": "text",
+          "prompt": "*[Directorial verdict on {{char}} fidelity: e.g. \"Held platonic ground; stayed on her own errand; flaws and boundary intact\"]*"
+        }
+      ]
+    }
+  ],
+  "format": {
+    "text": "<sola_hud digest=\"Day {day} · {time} · {movement}{#each feelings} · {#if @first}{#if @last}{else}{@name}: {/if}{else}{@name}: {/if}T{t} F{f} D{d} Y{y}{/each}\">\n<sola_board>\n{#each board}{piece} | {square} | {type} | {color} | {note}{#if mark} | {mark}{/if}\n{/each}</sola_board>\n{#if bonds}<bond>\n{#each bonds}{#if !@first}\n{/if}Pair: {user} & {@name}\nDynamic: {dynamic}\n{#each shifts}Shift: {.}\n{/each}Sola: {sola}\n{/each}</bond>\n{/if}{#if feelings}<fengine>\n{#each feelings}{#if !@first}\n{/if}{@name}:\nIW={iw} | T={t}{t_move} | F={f}{f_move} | D={d}{d_move} | Y={y}{y_move}\n{/each}</fengine>\n{/if}{#each thoughts}<thought_engine char=\"{@name}\">\n{#if @first}*Sola sits in her chair and gives a gentle smile*\nSola: Thanks for coming back for our check-in. Let's start.\n\n{/if}Sola: \"What's your goal right now?\"\n{@name}: \"{goal}\"\n\nSola: \"How do you feel about what just happened?\"\n{@name}: \"{feel}\"\n\nSola: \"Where is your mind?\"\n{@name}: \"{mind}\"\n\nSola: \"Why do you care?\"\n{@name}: \"{care}\"\n\nSola: \"If you could speak your mind right now, what would you actually say?\"\n{@name}: \"{unfiltered}\"\n</thought_engine>\n{/each}{#each hearts}<heart char=\"{@name}\">\nEgo: {ego}\nNerve: {nerve}\nBody: {body}\nPsyche: {psyche}\n</heart>\n{/each}{#if matrix.location}<char_matrix>\nLocation: {matrix.location}\nPresence: {matrix.presence}\nOrientation: {matrix.orientation}\nTraits: {matrix.traits}\nVoice: {matrix.voice}\nMask: {matrix.mask}\nInternal: {matrix.internal}\nBoundary: {matrix.boundary}\nAudit: {matrix.audit}\n</char_matrix>\n{/if}</sola_hud>",
+    "lookRegex": true
+  }
+}

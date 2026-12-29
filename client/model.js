@@ -30,11 +30,11 @@ export const UNLISTED = '_unlisted';
 const unlistedOf = (node) => (isObj(node?.[UNLISTED]) ? node[UNLISTED] : {});
 
 export const LIMITS = Object.freeze({
-    name: 80, description: 300, heading: 200, prompt: 4000, icon: 40,
+    name: 80, description: 300, heading: 200, prompt: 16000, icon: 40,
     label: 60, fieldPrompt: 1000, example: 200, option: 60, options: 30,
     fields: 80, depth: 3,
     // a definition's own templates: how it reads in the prompt, and how it looks under a reply
-    formatText: 4000, formatLook: 40000,
+    formatText: 8000, formatLook: 40000,
     // what a state may hold, whatever a model answers
     text: 2000, listItems: 50, listItem: 200, rows: 100, people: 40, extraKeys: 20, extraValue: 1000,
     state: 65536,
@@ -99,6 +99,7 @@ export function validateDefinition(def) {
                 if (v !== undefined && typeof v !== 'string') problems.push(`The ${what} is text.`);
                 else if (text(v).length > cap) problems.push(`The ${what} is at most ${cap} characters.`);
             }
+            if (def.format.lookRegex !== undefined && typeof def.format.lookRegex !== 'boolean') problems.push('Drawing it with the chat\'s regex is on or off.');
         }
     }
     if (!Array.isArray(def.fields) || !def.fields.length) problems.push('A definition needs at least one field.');
@@ -179,6 +180,8 @@ export function normalizeDefinition(def) {
     const format = {};
     if (text(def.format?.text).trim()) format.text = def.format.text;
     if (text(def.format?.look).trim()) format.look = def.format.look;
+    // drawn as the prompt reads it, through the chat's own regex scripts: a preset's cards, as they draw its narrator's tracker
+    if (def.format?.lookRegex === true && format.text) format.lookRegex = true;
     if (Object.keys(format).length) out.format = format;
     return out;
 }
