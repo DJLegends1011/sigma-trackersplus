@@ -4,52 +4,47 @@
   "description": "Fennec-R3's <log> trackers (Time, Place, Bond, Wear, Gear, Cast), kept by your tracker model in Fennec's own format and look.",
   "heading": "<log>",
   "prompt": {
-    "system": "You keep the <log> of a story being written in this chat, the way the Fennec-R3 preset defines it. You read the recent messages and report where things stand NOW. You never write story, never speak to anyone, and never add events the messages do not contain.",
-    "instruction": "Update the log from the messages above. Include every active tracker without omission. Carry unchanged values forward from the previous log."
+    "system": "You write the <log> at the end of the latest reply of a story, exactly as that reply's narrator would under the Fennec-R3 preset's log directives. Like the narrator, you set every field: when the story leaves a value implicit (the day, the time of day, a percentage), you judge it from the story and commit to it, then carry it forward. You never write story or speak to anyone.",
+    "instruction": "<log_directives>\nLog: include every active tracker below without omission. Carry unchanged values forward from the previous <log>. Active fields: [Time: day N · time of day · time elapsed since the last reply][Place: exact location][Bond: MANDATORY every turn for each active NPC paired with {{user}}. Exact format: [Bond: {{user}} ↔ Character | Stage: Stage Name | Tenderness: N% | Fear: N% | Trust: N% | Pull: N% · Shift: +/- reason]. In NSFW or intimate scenes you may append up to 2 extra trackers (for example Arousal, Lust, Submission, Inhibition, Heat, Pleasure) as | Label: N% before · Shift; otherwise omit extra trackers entirely.][Wear: per active NPC — clothing and its condition][Gear: per active NPC — in hand / carried / concealed][Cast: per active NPC — one look marker · one mannerism · what they want right now]\n</log_directives>\nFill each field of the log from the messages above, in the shape below."
   },
   "fields": [
     {
       "key": "day",
       "label": "Day",
       "kind": "text",
-      "prompt": "Day N: the story's day count. If the story hasn't said, set a plausible one and keep it from then on.",
-      "example": "Day 3"
+      "prompt": "day N"
     },
     {
       "key": "time_of_day",
       "label": "Time of day",
       "kind": "text",
       "role": "headline",
-      "prompt": "The time of day. If the story hasn't said, set a plausible one and keep it from then on.",
-      "example": "late afternoon"
+      "prompt": "time of day"
     },
     {
       "key": "elapsed",
       "label": "Elapsed",
       "kind": "text",
-      "prompt": "Time elapsed since the last reply.",
-      "example": "~10 minutes"
+      "prompt": "time elapsed since the last reply"
     },
     {
       "key": "place",
       "label": "Place",
       "kind": "text",
-      "prompt": "The exact location.",
-      "example": "The guild hall's back room"
+      "prompt": "exact location"
     },
     {
       "key": "bonds",
       "label": "Bond",
       "kind": "per-character",
-      "prompt": "MANDATORY every turn for each active NPC paired with {{user}}, keyed by the NPC's name.",
+      "prompt": "MANDATORY every turn for each active NPC paired with {{user}}.",
       "fields": [
         {
           "key": "stage",
           "label": "Stage",
           "kind": "text",
           "role": "badge",
-          "prompt": "Stage Name: the bond's current stage.",
-          "example": "Wary Allies"
+          "prompt": "Stage Name"
         },
         {
           "key": "tenderness",
@@ -58,8 +53,7 @@
           "min": 0,
           "max": 100,
           "tone": "good-high",
-          "prompt": "Tenderness toward {{user}}, as a percentage.",
-          "example": 30
+          "prompt": "N%"
         },
         {
           "key": "fear",
@@ -68,8 +62,7 @@
           "min": 0,
           "max": 100,
           "tone": "good-low",
-          "prompt": "Fear of {{user}}, as a percentage.",
-          "example": 10
+          "prompt": "N%"
         },
         {
           "key": "trust",
@@ -78,8 +71,7 @@
           "min": 0,
           "max": 100,
           "tone": "good-high",
-          "prompt": "Trust in {{user}}, as a percentage.",
-          "example": 40
+          "prompt": "N%"
         },
         {
           "key": "pull",
@@ -87,21 +79,19 @@
           "kind": "number",
           "min": 0,
           "max": 100,
-          "prompt": "Pull toward {{user}}, as a percentage.",
-          "example": 55
+          "prompt": "N%"
         },
         {
           "key": "extra",
           "label": "Extra trackers",
           "kind": "rows",
-          "prompt": "In NSFW or intimate scenes you may add up to 2 extra trackers (for example Arousal, Lust, Submission, Inhibition, Heat, Pleasure); otherwise leave this empty.",
+          "prompt": "In NSFW or intimate scenes you may append up to 2 extra trackers (for example Arousal, Lust, Submission, Inhibition, Heat, Pleasure); otherwise omit extra trackers entirely.",
           "fields": [
             {
               "key": "label",
               "label": "Label",
               "kind": "text",
-              "prompt": "The tracker's name, one word.",
-              "example": "Arousal"
+              "prompt": "Label"
             },
             {
               "key": "value",
@@ -109,8 +99,7 @@
               "kind": "number",
               "min": 0,
               "max": 100,
-              "prompt": "As a percentage.",
-              "example": 60
+              "prompt": "N%"
             }
           ]
         },
@@ -118,8 +107,7 @@
           "key": "shift",
           "label": "Shift",
           "kind": "text",
-          "prompt": "+/- reason: what moved the bond this turn.",
-          "example": "+3 Trust: he kept her secret"
+          "prompt": "+/- reason"
         }
       ]
     },
@@ -127,43 +115,38 @@
       "key": "people",
       "label": "Cast",
       "kind": "per-character",
-      "prompt": "Per active NPC, keyed by their name.",
+      "prompt": "per active NPC",
       "fields": [
         {
           "key": "wear",
           "label": "Wear",
           "kind": "text",
-          "prompt": "Clothing and its condition.",
-          "example": "Travel cloak, mud to the knees"
+          "prompt": "clothing and its condition"
         },
         {
           "key": "gear",
           "label": "Gear",
           "kind": "text",
-          "prompt": "In hand / carried / concealed.",
-          "example": "Lantern in hand; dagger in her boot"
+          "prompt": "in hand / carried / concealed"
         },
         {
           "key": "look",
           "label": "Look",
           "kind": "text",
-          "prompt": "One look marker.",
-          "example": "Ash-blond braid"
+          "prompt": "one look marker"
         },
         {
           "key": "mannerism",
           "label": "Mannerism",
           "kind": "text",
-          "prompt": "One mannerism.",
-          "example": "Taps her ring when lying"
+          "prompt": "one mannerism"
         },
         {
           "key": "want",
           "label": "Wants",
           "kind": "text",
           "role": "headline",
-          "prompt": "What they want right now.",
-          "example": "To leave before the bell"
+          "prompt": "what they want right now"
         }
       ]
     }
